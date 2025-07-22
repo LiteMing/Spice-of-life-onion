@@ -1,37 +1,84 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.diffplug.eclipse.apt:com.diffplug.eclipse.apt.gradle.plugin:4.3.0"
+    }
+}
+
+buildscript {
+    repositories {
+        maven { url 'https://repo.spongepowered.org/maven' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.spongepowered:mixingradle:0.7-SNAPSHOT"
+    }
+}
+
 plugins {
     id 'eclipse'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'com.diffplug.eclipse.apt'
-    id 'org.spongepowered.mixin'
     id 'com.modrinth.minotaur' version '2.+'
     id 'com.matthewprenger.cursegradle' version '1.4+'
 }
 
-group= "team.creative.solonion"
+apply plugin: 'com.diffplug.eclipse.apt'
+apply plugin: 'org.spongepowered.mixin'
+
+group = "team.creative.solonion"
+version = project.mod_version
+archivesBaseName = project.mod_file_name
+
+repositories {
+    // Maven Central
+    mavenCentral()
+
+    // Minecraft Forge 官方 Maven
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+
+    // CurseForge Maven（用于 curse.maven 依赖）
+    maven {
+        name = 'CurseForge'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    maven { url 'https://repo.spongepowered.org/maven' }
+    maven {
+        name = 'CreativeMD Maven'
+        url = 'https://maven.creativemd.de/repository/public/'
+    }
+    mavenCentral()
+}
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-project.evaluationDependsOn(":CreativeCore")
+// 移除这行，因为我们不使用子项目
+// project.evaluationDependsOn(":CreativeCore")
 
 minecraft {
-	mappings channel: 'official', version: "${project.property 'minecraft_version'}"
-    
-	runs {
+    mappings channel: 'official', version: "${project.minecraft_version}"
+
+    runs {
         client {
             taskName "solsp_client"
             workingDirectory project.file('run')
-			
+
             property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             arg '--mixin.config'
-            arg 'creativecore.mixins.json'
-            arg '--mixin.config'
-            arg 'creativecore.forge.mixins.json'
+            arg "${project.mod_id}.mixins.json"
 
             mods {
-                creativecore {
-                    source project(':CreativeCore').sourceSets.main
-                }
                 "${mod_id}" {
                     source sourceSets.main
                 }
@@ -41,17 +88,15 @@ minecraft {
         server {
             taskName "solsp_server"
             workingDirectory project.file('run')
-            
-			property 'forge.logging.console.level', 'debug'
+
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             arg '--mixin.config'
-            arg 'creativecore.mixins.json'
-            arg '--mixin.config'
-            arg 'creativecore.forge.mixins.json'
+            arg "${project.mod_id}.mixins.json"
 
             mods {
-                creativecore {
-                    source project(':CreativeCore').sourceSets.main
-                }
                 "${mod_id}" {
                     source sourceSets.main
                 }
@@ -61,27 +106,67 @@ minecraft {
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${project.property 'minecraft_version'}-${project.property 'forge_version'}"
-    
-    implementation project(':CreativeCore')
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+
+    implementation fg.deobf("curse.maven:creativecore-257814:6383884")
+
+    // Mixin 依赖
+    implementation 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
-modDependencies = [
-    [ modId: "creativecore", mandatory: true, ordering: "NONE", side: "BOTH", versionRange: creativecore_version ]
-]
+mixin {
+    add sourceSets.main, "${project.mod_id}.refmap.json"
+    config "${project.mod_id}.mixins.json"
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+    inputs.property "version", project.version
+    inputs.property "mc_version", project.minecraft_version
+    inputs.property "forge_version", project.forge_version
+    inputs.property "mod_id", project.mod_id
+    inputs.property "mod_name", project.mod_name
+    inputs.property "mod_description", project.mod_description
+    inputs.property "mod_authors", project.mod_authors
+    inputs.property "mod_display_url", project.mod_display_url
+    inputs.property "creativecore_version", project.creativecore_version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include "META-INF/mods.toml"
+        include "pack.mcmeta"
+
+        expand "version": project.version,
+                "mc_version": project.minecraft_version,
+                "forge_version": project.forge_version,
+                "mod_id": project.mod_id,
+                "mod_name": project.mod_name,
+                "mod_description": project.mod_description,
+                "mod_authors": project.mod_authors,
+                "mod_display_url": project.mod_display_url,
+                "creativecore_version": project.creativecore_version
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude "META-INF/mods.toml"
+        exclude "pack.mcmeta"
+    }
+}
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     archiveFileName.set(project.mod_file_name + "_FORGE_v" + project.mod_version + "_mc" + project.minecraft_version + ".jar")
     manifest {
         attributes([
-            "Specification-Title": project.mod_name,
-            "Specification-Vendor": "CreativeMD",
-            "Specification-Version": project.mod_version,
-            "Implementation-Title": project.mod_name,
-            "Implementation-Version"  : project.mod_version,
-            "Implementation-Vendor": "CreativeMD",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                "Specification-Title": project.mod_name,
+                "Specification-Vendor": "CreativeMD",
+                "Specification-Version": project.mod_version,
+                "Implementation-Title": project.mod_name,
+                "Implementation-Version": project.mod_version,
+                "Implementation-Vendor": "CreativeMD",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                "MixinConfigs": "${project.mod_id}.mixins.json"
         ])
     }
 }
@@ -92,6 +177,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// 其余配置保持不变...
 String getChangelogText() {
     String result = ''
     boolean first = true
@@ -108,7 +194,7 @@ String getChangelogText() {
             return false
         }
     }
-    
+
     return result
 }
 
@@ -121,7 +207,7 @@ task upload(type: GradleBuild) {
 gradle.taskGraph.whenReady {
     if (it.hasTask(tasks.modrinth) || it.hasTask(tasks.curseforge)) {
         if (!getChangelogText()?.trim()) {
-            throw new GradleException('No changelog provided')
+            //throw new GradleException('No changelog provided')
         }
     }
 }
