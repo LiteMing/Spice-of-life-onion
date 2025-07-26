@@ -29,6 +29,7 @@ import team.creative.solonion.common.benefit.BenefitAttribute;
 import team.creative.solonion.common.benefit.BenefitMobEffect;
 import team.creative.solonion.common.benefit.BenefitThreshold;
 import team.creative.solonion.common.food.FoodProperty;
+import team.creative.solonion.meal.MealCombo;
 
 public final class SOLOnionConfig implements ICreativeConfig {
     
@@ -129,7 +130,23 @@ public final class SOLOnionConfig implements ICreativeConfig {
         }
         return 0;
     }
-    
+    static {
+        ConfigTypeConveration.registerTypeCreator(BenefitThreshold.class, () -> new BenefitThreshold(3, new BenefitAttribute(Attributes.MAX_HEALTH, 2)));
+        ConfigTypeConveration.registerTypeCreator(FoodProperty.class, () -> new FoodProperty(new CreativeIngredientItem(Items.GOLDEN_CARROT), 2));
+        ConfigTypeConveration.registerTypeCreator(MealCombo.class, () -> new MealCombo());
+        ConfigTypeConveration.registerTypeCreator(MealCombo.MealEffect.class, () -> new MealCombo.MealEffect());
+    }
+    @CreativeConfig
+    public List<MealCombo> mealCombos = Arrays.asList(
+            new MealCombo("简单早餐", Arrays.asList("staple_food", "drink"),
+                    Arrays.asList(new MealCombo.MealEffect("minecraft:regeneration", 100, 0))),
+            new MealCombo("营养套餐", Arrays.asList("staple_food", "vegetable", "drink"),
+                    Arrays.asList(new MealCombo.MealEffect("minecraft:strength", 200, 0),
+                            new MealCombo.MealEffect("minecraft:speed", 200, 0)))
+    );
+
+    @CreativeConfig
+    public boolean enableMealCombos = true;
     public double getModifierPerCategory(MobEffectCategory category) {
         return switch (category) {
             case BENEFICIAL -> complexityBenefitEffectModifier;

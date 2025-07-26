@@ -1,0 +1,39 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net'
+        }
+        maven {
+            name = 'Sponge Snapshots'
+            url = 'https://repo.spongepowered.org/repository/maven-snapshots/'
+        }
+        maven {
+            name = 'Sponge Releases'
+            url = 'https://repo.spongepowered.org/repository/maven-public/'
+        }
+        maven {
+            name = 'ParchmentMC'
+            url = 'https://maven.parchmentmc.org'
+        }
+        maven { url "https://plugins.gradle.org/m2/" }
+        gradlePluginPortal()
+    }
+    repositories {
+        gradlePluginPortal()
+        maven {
+            url 'https://repo.spongepowered.org/maven'
+        }
+        maven {
+            name = "Forge"
+            url = "https://maven.minecraftforge.net/"
+        }
+        mavenCentral()
+        mavenLocal()
+    }
+}
+
+
+// 如果你有多模块项目，取消下面的注释
+// include ':CreativeCore'

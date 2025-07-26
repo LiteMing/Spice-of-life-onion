@@ -32,6 +32,7 @@ import team.creative.solonion.common.benefit.BenefitThreshold;
 import team.creative.solonion.common.food.FoodCapabilityImpl;
 import team.creative.solonion.common.item.foodcontainer.FoodContainerItem;
 import team.creative.solonion.common.network.FoodListMessage;
+import team.creative.solonion.meal.MealComboHandler;
 
 public class SOLOnionEvent {
     
@@ -130,7 +131,13 @@ public class SOLOnionEvent {
         
         eat(usedItem, player);
     }
-    
+
+    @SubscribeEvent
+    public void onPlayerEat(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof Player player && event.getItem().isEdible()) {
+            MealComboHandler.onPlayerEat(player, event.getItem());
+        }
+    }
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onCakeBlockEaten(PlayerInteractEvent.RightClickBlock event) {
         // Canceled means some other mod already resolved this event,

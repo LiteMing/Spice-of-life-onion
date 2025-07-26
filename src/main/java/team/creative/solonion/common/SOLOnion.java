@@ -2,6 +2,8 @@ package team.creative.solonion.common;
 
 import static net.minecraft.commands.Commands.literal;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -26,6 +28,7 @@ import team.creative.solonion.common.command.FoodListCommand;
 import team.creative.solonion.common.event.SOLOnionEvent;
 import team.creative.solonion.common.item.SOLOnionItems;
 import team.creative.solonion.common.network.FoodListMessage;
+import team.creative.solonion.meal.MealTracker;
 
 @Mod(SOLOnion.MODID)
 public final class SOLOnion {
@@ -52,14 +55,23 @@ public final class SOLOnion {
     
     public void setup(FMLCommonSetupEvent event) {
         NETWORK.registerType(FoodListMessage.class, FoodListMessage::new);
-        
+        // 注册Capability附加监听器
+        MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, this::onAttachCapabilities);
+
         MinecraftForge.EVENT_BUS.register(EVENT = new SOLOnionEvent());
         CreativeConfigRegistry.ROOT.registerValue(MODID, CONFIG = new SOLOnionConfig());
     }
-    
+    // 添加Capability附加方法：
+    public void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
+        if (event.getObject() instanceof Player) {
+            event.addCapability(new ResourceLocation(SOLOnion.MODID, "meal_tracker"),
+                    new MealTracker());
+        }
+    }
     public void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.register(FoodCapability.class);
         event.register(BenefitCapability.class);
+        event.register(MealTracker.class); // 添加这行
     }
     
     public void command(RegisterCommandsEvent event) {
