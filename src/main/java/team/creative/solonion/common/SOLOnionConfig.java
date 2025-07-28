@@ -54,7 +54,18 @@ public final class SOLOnionConfig implements ICreativeConfig {
     @CreativeConfig
     @CreativeConfig.IntRange(min = 0, max = 1000, slider = true)
     public int minFoodsToActivate = 0;
-    
+    @CreativeConfig
+    public List<String> recognizedFoodTags = Arrays.asList(
+            "forge:staple_food",
+            "forge:drink",
+            "forge:vegetable",
+            "forge:meat",
+            "c:foods",
+            "minecraft:meat",
+            "minecraft:bread"
+    );
+    @CreativeConfig
+    public boolean enableDebugMessages = true;
     @CreativeConfig
     public List<BenefitThreshold> benefits = Arrays.asList(new BenefitThreshold(3, new BenefitAttribute(Attributes.MAX_HEALTH, 2)),
         new BenefitThreshold(5, new BenefitMobEffect(MobEffects.DAMAGE_BOOST, 0)), new BenefitThreshold(7, new BenefitMobEffect(MobEffects.REGENERATION, 0)),
