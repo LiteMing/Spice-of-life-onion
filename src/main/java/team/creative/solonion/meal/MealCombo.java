@@ -1,4 +1,4 @@
-// 1. MealCombo.java - 定义套餐组合
+// MealCombo.java - 定义套餐组合（修改版）
 package team.creative.solonion.meal;
 
 import java.util.List;
@@ -21,8 +21,9 @@ public class MealCombo {
     @CreativeConfig
     public List<MealEffect> effects = new ArrayList<>(); // 套餐奖励效果
     
+    // 注意：timeWindow现在被dining效果的持续时间取代，这个字段保留用于兼容性
     @CreativeConfig
-    public int timeWindow = 200; // 时间窗口（tick），默认10秒
+    public int timeWindow = 200; // 时间窗口（tick），默认10秒（现在不使用，仅保留配置兼容性）
     
     public MealCombo() {}
     

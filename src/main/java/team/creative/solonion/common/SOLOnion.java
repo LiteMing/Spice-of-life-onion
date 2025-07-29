@@ -4,6 +4,7 @@ import static net.minecraft.commands.Commands.literal;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -28,11 +29,11 @@ import team.creative.solonion.common.command.FoodListCommand;
 import team.creative.solonion.common.event.SOLOnionEvent;
 import team.creative.solonion.common.item.SOLOnionItems;
 import team.creative.solonion.common.network.FoodListMessage;
+import team.creative.solonion.effect.SOLOnionEffects;
 import team.creative.solonion.meal.MealTracker;
 
 @Mod(SOLOnion.MODID)
 public final class SOLOnion {
-    
     public static boolean isActive(Player player) {
         return (!SOLOnion.CONFIG.limitProgressionToSurvival || PlayerUtils.getGameType(player).isSurvival()) && SOLOnionAPI.isPresent(player);
     }
@@ -44,6 +45,10 @@ public final class SOLOnion {
     public static SOLOnionEvent EVENT;
     
     public SOLOnion() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+
+        // 注册效果
+        SOLOnionEffects.EFFECTS.register(modEventBus);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SOLOnionClient.load(FMLJavaModLoadingContext.get().getModEventBus()));
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerCapabilities);
